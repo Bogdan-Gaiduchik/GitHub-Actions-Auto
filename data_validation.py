@@ -1,13 +1,13 @@
 """
 Валидация данных Titanic:
 - Pandera: строгая схема (типы, диапазоны, nullable)
-- Great Expectations: качественный аудит (колонки, уникальность, допустимые значения)
+- Great Expectations: качественный аудит
 """
 
 import pandas as pd
 import pandera as pa
 from pandera import Column, Check
-import great_expectations as ge
+from great_expectations.dataset import PandasDataset
 
 
 # ----------------------------------------------------------------------
@@ -46,28 +46,17 @@ def validate_with_great_expectations(df: pd.DataFrame) -> bool:
     Проверяет качественные правила (Expectations) с помощью Great Expectations.
     Возвращает True, если все проверки прошли успешно.
     """
-    ge_df = ge.from_pandas(df)
+    ge_df = PandasDataset(df)
 
     results = [
-        # 1. Существование ключевых колонок
         ge_df.expect_column_to_exist("PassengerId"),
         ge_df.expect_column_to_exist("Survived"),
         ge_df.expect_column_to_exist("Sex"),
         ge_df.expect_column_to_exist("Fare"),
-
-        # 2. Уникальность PassengerId
         ge_df.expect_column_values_to_be_unique("PassengerId"),
-
-        # 3. Допустимые значения Sex
         ge_df.expect_column_values_to_be_in_set("Sex", ["male", "female"]),
-
-        # 4. Допустимые значения Survived
         ge_df.expect_column_values_to_be_in_set("Survived", [0, 1]),
-
-        # 5. Диапазон Fare (с учётом возможных выбросов)
         ge_df.expect_column_values_to_be_between("Fare", min_value=0, max_value=1000),
-
-        # 6. Возраст: допускаем пропуски, но большинство значений должны быть в диапазоне
         ge_df.expect_column_values_to_be_between(
             "Age", min_value=0, max_value=120, mostly=0.95
         ),
