@@ -15,21 +15,21 @@ import great_expectations as ge
 # ----------------------------------------------------------------------
 titanic_schema = pa.DataFrameSchema(
     {
-        "PassengerId": Column(int, Check.ge(1), nullable=False),
-        "Survived":    Column(int, Check.isin([0, 1]), nullable=False),
-        "Pclass":      Column(int, Check.isin([1, 2, 3]), nullable=False),
+        "PassengerId": Column(int, checks=[Check.ge(1)], nullable=False),
+        "Survived":    Column(int, checks=[Check.isin([0, 1])], nullable=False),
+        "Pclass":      Column(int, checks=[Check.isin([1, 2, 3])], nullable=False),
         "Name":        Column(str, nullable=False),
-        "Sex":         Column(str, Check.isin(["male", "female"]), nullable=False),
-        "Age":         Column(float, Check.ge(0), Check.le(120), nullable=True),
-        "SibSp":       Column(int, Check.ge(0), nullable=False),
-        "Parch":       Column(int, Check.ge(0), nullable=False),
+        "Sex":         Column(str, checks=[Check.isin(["male", "female"])], nullable=False),
+        "Age":         Column(float, checks=[Check.ge(0), Check.le(120)], nullable=True),
+        "SibSp":       Column(int, checks=[Check.ge(0)], nullable=False),
+        "Parch":       Column(int, checks=[Check.ge(0)], nullable=False),
         "Ticket":      Column(str, nullable=True),
-        "Fare":        Column(float, Check.ge(0), nullable=False),
+        "Fare":        Column(float, checks=[Check.ge(0)], nullable=False),
         "Cabin":       Column(str, nullable=True),
-        "Embarked":    Column(str, Check.isin(["C", "Q", "S"]), nullable=True),
+        "Embarked":    Column(str, checks=[Check.isin(["C", "Q", "S"])], nullable=True),
     },
-    strict=False,   # не падать, если в CSV есть лишние колонки
-    coerce=True,    # приводить типы к схеме
+    strict=False,
+    coerce=True,
 )
 
 
