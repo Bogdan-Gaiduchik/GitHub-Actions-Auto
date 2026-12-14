@@ -3,5 +3,5 @@ numpy
 scipy
 scikit-learn
 pandera
-great_expectations
+great_expectations>=0.17,<1.0
 pytest
